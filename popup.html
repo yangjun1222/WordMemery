@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Vocabulary Helper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <h1>📚 YouTube Vocab</h1>
+    </header>
+
+    <section class="stats-section">
+      <div class="stat-item">
+        <span class="stat-value" id="total-words">0</span>
+        <span class="stat-label">Words Saved</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="total-videos">0</span>
+        <span class="stat-label">Videos</span>
+      </div>
+    </section>
+
+    <section class="pending-section">
+      <h2>Pending Words</h2>
+      <div class="pending-list" id="pending-list">
+        <p class="empty-state">No pending words</p>
+      </div>
+    </section>
+
+    <section class="actions-section">
+      <button class="btn btn-primary" id="btn-export-all">Export All to CSV</button>
+      <button class="btn btn-danger" id="btn-clear-all">Clear All</button>
+    </section>
+
+    <footer class="popup-footer">
+      <p>Pause YouTube video to capture subtitles</p>
+      <p class="hint">Click words to select, then export</p>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
