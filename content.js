@@ -90,6 +90,13 @@
       video.addEventListener("pause", () => this.onVideoPause());
       video.addEventListener("play", () => this.hide());
       
+      // Listen for time updates while paused to handle seeking (arrow keys, frame-by-frame)
+      video.addEventListener("timeupdate", () => {
+        if (this.isVisible && video.paused) {
+          this.updateSubtitles(video.currentTime);
+        }
+      });
+      
       // Reset captions when video source changes
       const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
@@ -125,6 +132,41 @@
       }
     },
 
+    updateSubtitles(currentTime, force = false) {
+      if (this.captions.length === 0) return;
+
+      const currentCaption = YOUTUBE_UTILS.getCurrentCaption(this.captions, currentTime);
+
+      if (!currentCaption) {
+        console.log("[VocabPanel] No caption at current time");
+        this.currentSentence = "";
+        this.currentContext = [];
+        this.render();
+        this.updateStatus("No caption at this position");
+        return;
+      }
+
+      // Optimization: if it's the same sentence and not forced, don't reset selection/render
+      if (!force && this.currentSentence === currentCaption.text) {
+        return;
+      }
+
+      console.log("[VocabPanel] Updating caption:", currentCaption.text);
+
+      this.currentVideoTime = YOUTUBE_UTILS.formatTime(currentTime);
+      const url = new URL(window.location.href);
+      url.searchParams.set("t", Math.floor(currentTime));
+      this.currentVideoUrl = url.toString();
+
+      const captionIndex = this.captions.findIndex(c => c === currentCaption);
+      this.currentContext = YOUTUBE_UTILS.getContext(this.captions, captionIndex, 2);
+      this.currentSentence = currentCaption.text;
+
+      this.selectedWords.clear();
+      this.render();
+      this.updateStatus("Subtitles updated");
+    },
+
     async onVideoPause() {
       console.log("[VocabPanel] Video paused, loadAttempts:", this.loadAttempts);
       const video = document.querySelector("video");
@@ -147,39 +189,24 @@
         return;
       }
 
-      const currentTime = video.currentTime;
-      console.log("[VocabPanel] Current time:", currentTime);
-
-      this.currentVideoTime = YOUTUBE_UTILS.formatTime(currentTime);
-      const url = new URL(window.location.href);
-      url.searchParams.set("t", Math.floor(currentTime));
-      this.currentVideoUrl = url.toString();
-
-      const currentCaption = YOUTUBE_UTILS.getCurrentCaption(this.captions, currentTime);
-
-      if (!currentCaption) {
-        console.log("[VocabPanel] No caption at current time");
-        this.showNotification("No caption at current position");
-        return;
-      }
-
-      console.log("[VocabPanel] Found caption:", currentCaption.text);
-
-      const captionIndex = this.captions.findIndex(c => c === currentCaption);
-      this.currentContext = YOUTUBE_UTILS.getContext(this.captions, captionIndex, 2);
-      this.currentSentence = currentCaption.text;
-
-      this.selectedWords.clear();
-      this.render();
+      // Initial update (forced) and show
+      this.updateSubtitles(video.currentTime, true);
       this.show();
       this.updateStatus("Ready! Click words to select.");
     },
 
     render() {
       const contextEl = this.panel.querySelector(".panel-context");
-      contextEl.innerHTML = this.currentContext.map(ctx =>
-        `<div class="context-line ${ctx.isCurrent ? "current" : ""}">${this.escapeHtml(ctx.text)}</div>`
+      contextEl.innerHTML = this.currentContext.map((ctx, index) =>
+        `<div class="context-line ${ctx.isCurrent ? "current" : ""}" data-index="${index}">${this.escapeHtml(ctx.text)}</div>`
       ).join("");
+
+      contextEl.querySelectorAll(".context-line").forEach(lineEl => {
+        lineEl.addEventListener("click", () => {
+          const indexInContext = parseInt(lineEl.dataset.index);
+          this.selectCaptionFromContext(indexInContext);
+        });
+      });
 
       const sentenceEl = this.panel.querySelector(".panel-sentence");
       sentenceEl.innerHTML = `<strong>Current:</strong> ${this.escapeHtml(this.currentSentence)}`;
@@ -202,6 +229,34 @@
       });
 
       this.updateCount();
+    },
+
+    selectCaptionFromContext(indexInContext) {
+      const selectedCtx = this.currentContext[indexInContext];
+      if (!selectedCtx || selectedCtx.isCurrent) return;
+
+      console.log("[VocabPanel] User selected new caption from context:", selectedCtx.text);
+
+      // Find the absolute index in this.captions to update the context properly
+      const absoluteIndex = this.captions.findIndex(c => c.text === selectedCtx.text);
+      if (absoluteIndex === -1) return;
+
+      const caption = this.captions[absoluteIndex];
+      
+      // Update state
+      this.currentSentence = caption.text;
+      this.currentContext = YOUTUBE_UTILS.getContext(this.captions, absoluteIndex, 2);
+      
+      // Update metadata for Anki
+      const currentTime = caption.start;
+      this.currentVideoTime = YOUTUBE_UTILS.formatTime(currentTime);
+      const url = new URL(window.location.href);
+      url.searchParams.set("t", Math.floor(currentTime));
+      this.currentVideoUrl = url.toString();
+
+      this.selectedWords.clear();
+      this.render();
+      this.updateStatus("Context switched");
     },
 
     toggleWord(wordEl) {

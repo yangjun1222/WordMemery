@@ -19,20 +19,36 @@
         totalVideos: document.getElementById("total-videos"),
         pendingList: document.getElementById("pending-list"),
         btnExportAll: document.getElementById("btn-export-all"),
-        btnClearAll: document.getElementById("btn-clear-all")
+        btnClearAll: document.getElementById("btn-clear-all"),
+        exportMethod: document.getElementById("export-method"),
+        ankiSettings: document.getElementById("anki-settings"),
+        ankiDeck: document.getElementById("anki-deck")
       };
     },
 
     bindEvents() {
       this.elements.btnExportAll.addEventListener("click", () => this.exportAll());
       this.elements.btnClearAll.addEventListener("click", () => this.clearAll());
+      this.elements.exportMethod.addEventListener("change", (e) => {
+        const method = e.target.value;
+        this.elements.ankiSettings.classList.toggle("hidden", method !== "ankiconnect");
+        chrome.storage.local.set({ exportMethod: method });
+      });
+      this.elements.ankiDeck.addEventListener("input", (e) => {
+        chrome.storage.local.set({ ankiDeck: e.target.value });
+      });
     },
 
     async loadData() {
       try {
-        const result = await chrome.storage.local.get([STORAGE_KEY, STATS_KEY]);
+        const result = await chrome.storage.local.get([STORAGE_KEY, STATS_KEY, "exportMethod", "ankiDeck"]);
         const notes = result[STORAGE_KEY] || [];
         const stats = result[STATS_KEY] || { totalWords: 0, totalVideos: 0, uniqueVideos: new Set() };
+        
+        const method = result.exportMethod || "csv";
+        this.elements.exportMethod.value = method;
+        this.elements.ankiSettings.classList.toggle("hidden", method !== "ankiconnect");
+        this.elements.ankiDeck.value = result.ankiDeck || "YouTubeVocab";
 
         this.renderStats(stats);
         this.renderPendingList(notes);
@@ -84,23 +100,25 @@
 
     async exportAll() {
       try {
-        const result = await chrome.storage.local.get([STORAGE_KEY, STATS_KEY]);
+        const result = await chrome.storage.local.get([STORAGE_KEY, STATS_KEY, "exportMethod", "ankiDeck"]);
         const notes = result[STORAGE_KEY] || [];
+        const method = result.exportMethod || "csv";
 
         if (notes.length === 0) {
           this.showMessage("No words to export!");
           return;
         }
 
-        const csv = this.generateCSV(notes);
-        await navigator.clipboard.writeText(csv);
+        if (method === "ankiconnect") {
+          await this.exportToAnkiConnect(notes, result.ankiDeck || "YouTubeVocab");
+        } else {
+          await this.exportToCSV(notes);
+        }
 
         const stats = result[STATS_KEY] || { totalWords: 0, totalVideos: 0 };
         stats.totalWords += notes.length;
 
-        const videoSet = new Set(notes.map(n => n.source));
-        stats.totalVideos = videoSet.size;
-
+        // Reset notes and update stats
         await chrome.storage.local.set({
           [STORAGE_KEY]: [],
           [STATS_KEY]: stats
@@ -108,11 +126,52 @@
 
         this.renderStats(stats);
         this.renderPendingList([]);
-        this.showMessage(`Exported ${notes.length} words!`);
       } catch (e) {
         console.error("Export failed:", e);
-        this.showMessage("Export failed!");
+        this.showMessage(e.message || "Export failed!");
       }
+    },
+
+    async exportToCSV(notes) {
+      const csv = this.generateCSV(notes);
+      await navigator.clipboard.writeText(csv);
+      this.showMessage(`Exported ${notes.length} words to clipboard!`);
+    },
+
+    async exportToAnkiConnect(notes, deckName) {
+      this.showMessage("Syncing to Anki...");
+      
+      const ankiNotes = notes.map(note => ({
+        deckName: deckName,
+        modelName: "Basic",
+        fields: {
+          Front: `<b>${note.word}</b><br><br>${note.sentence}`,
+          Back: `${note.videoTime} - <a href="${note.videoUrl}">Source</a>`
+        },
+        options: {
+          allowDuplicate: false
+        },
+        tags: ["youtube-vocab"]
+      }));
+
+      return new Promise((resolve, reject) => {
+        chrome.runtime.sendMessage({ 
+          action: "ankiConnectRequest", 
+          request: {
+            action: "addNotes",
+            version: 6,
+            params: { notes: ankiNotes }
+          }
+        }, (response) => {
+          if (response && response.success) {
+            this.showMessage(`Synced ${notes.length} words to Anki!`);
+            resolve();
+          } else {
+            const errorMsg = response ? response.error : "Unknown error";
+            reject(new Error("AnkiConnect error: " + errorMsg + ". Make sure Anki is open and AnkiConnect is installed."));
+          }
+        });
+      });
     },
 
     async clearAll() {

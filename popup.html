@@ -30,8 +30,25 @@
       </div>
     </section>
 
+    <section class="settings-section">
+      <h2>Export Settings</h2>
+      <div class="setting-item">
+        <label for="export-method">Export Method:</label>
+        <select id="export-method">
+          <option value="csv">CSV (Manual Import)</option>
+          <option value="ankiconnect">AnkiConnect (Auto Sync)</option>
+        </select>
+      </div>
+      <div id="anki-settings" class="sub-settings hidden">
+        <div class="setting-item">
+          <label for="anki-deck">Deck Name:</label>
+          <input type="text" id="anki-deck" placeholder="Default" value="YouTubeVocab">
+        </div>
+      </div>
+    </section>
+
     <section class="actions-section">
-      <button class="btn btn-primary" id="btn-export-all">Export All to CSV</button>
+      <button class="btn btn-primary" id="btn-export-all">Export All</button>
       <button class="btn btn-danger" id="btn-clear-all">Clear All</button>
     </section>
 
