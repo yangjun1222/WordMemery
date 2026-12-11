@@ -1,29 +1,101 @@
-Privacy Policy
-YouTube Vocabulary Helper — Browser Extension
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy - YouTube Vocabulary Helper</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f6f8fb;
+    color: #1f2937;
+    line-height: 1.7;
+    padding: 40px 16px;
+  }
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e9f0;
+    border-radius: 16px;
+    padding: 40px 36px;
+    box-shadow: 0 4px 20px rgba(20, 40, 80, 0.06);
+  }
+  header {
+    border-bottom: 1px solid #e5e9f0;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  h1 { font-size: 26px; font-weight: 700; }
+  .subtitle { color: #5b6573; font-size: 14px; margin-top: 8px; }
+  .meta { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: #5b6573; }
+  .meta strong { color: #1f2937; }
+  h2 { font-size: 17px; font-weight: 600; margin: 28px 0 12px; }
+  p { color: #5b6573; margin-bottom: 12px; }
+  ul { padding-left: 22px; color: #5b6573; }
+  li { margin-bottom: 8px; }
+  footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid #e5e9f0; font-size: 13px; color: #5b6573; }
+  @media (max-width: 600px) {
+    .container { padding: 24px 20px; border-radius: 12px; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Privacy Policy</h1>
+      <p class="subtitle">YouTube Vocabulary Helper — Browser Extension</p>
+      <div class="meta">
+        <span><strong>Last updated:</strong> 11 December 2026</span>
+        <span><strong>Product:</strong> YouTube Vocabulary Helper</span>
+      </div>
+    </header>
 
-Last updated: 11 December 2026
-Product: YouTube Vocabulary Helper
-Overview
-YouTube Vocabulary Helper is a browser extension designed for language learners. It helps users extract vocabulary words from YouTube videos, look up definitions, save collected words, and copy vocabulary entries for review in other learning tools.
+    <section>
+      <h2>Overview</h2>
+      <p>YouTube Vocabulary Helper is a browser extension designed for language learners. It helps users extract vocabulary words from YouTube videos, look up definitions, save collected words, and copy vocabulary entries for review in other learning tools.</p>
+    </section>
 
-Data Stored Locally
-All collected vocabulary words, saved notes, and user preferences are stored locally within the extension's storage on your own device. This data does not leave your browser unless you explicitly choose to export or copy it.
+    <section>
+      <h2>Data Stored Locally</h2>
+      <p>All collected vocabulary words, saved notes, and user preferences are stored locally within the extension's storage on your own device. This data does not leave your browser unless you explicitly choose to export or copy it.</p>
+    </section>
 
-Data Sent to Third-Party APIs
-When you request a word explanation, the selected vocabulary text (the word or phrase you chose) is sent to the language model API service you have selected inside the extension. This transmission is necessary to produce definitions and example sentences for your language-learning purpose.
+    <section>
+      <h2>Data Sent to Third-Party APIs</h2>
+      <p>When you request a word explanation, the selected vocabulary text (the word or phrase you chose) is sent to the language model API service you have selected inside the extension. This transmission is necessary to produce definitions and example sentences for your language-learning purpose.</p>
+      <ul>
+        <li>The extension does not send your name, email, password, or any other personal identifiable information.</li>
+        <li>The extension does not collect, sell, or share your data with advertisers or unrelated third parties.</li>
+        <li>Transmitted vocabulary text is handled according to the privacy policy of the chosen API provider.</li>
+      </ul>
+    </section>
 
-The extension does not send your name, email, password, or any other personal identifiable information.
-The extension does not collect, sell, or share your data with advertisers or unrelated third parties.
-Transmitted vocabulary text is handled according to the privacy policy of the chosen API provider.
-Permissions Used
-activeTab: Reads the current YouTube tab to extract subtitle text and vocabulary when you trigger the extension.
-storage: Saves your collected words, settings, and preferences locally.
-clipboardWrite: Lets you copy selected vocabulary entries and definitions to the clipboard for review elsewhere.
-Host permissions: Accesses YouTube to read subtitles, and the selected LLM API endpoints to fetch word explanations. Localhost entries are reserved for developer testing only.
-Data Retention
-Because vocabulary data is stored locally on your device, you can clear it at any time by removing the extension or clearing its extension storage. We do not maintain a server-side copy of your collected words.
+    <section>
+      <h2>Permissions Used</h2>
+      <ul>
+        <li><strong>activeTab:</strong> Reads the current YouTube tab to extract subtitle text and vocabulary when you trigger the extension.</li>
+        <li><strong>storage:</strong> Saves your collected words, settings, and preferences locally.</li>
+        <li><strong>clipboardWrite:</strong> Lets you copy selected vocabulary entries and definitions to the clipboard for review elsewhere.</li>
+        <li><strong>Host permissions:</strong> Accesses YouTube to read subtitles, and the selected LLM API endpoints to fetch word explanations. Localhost entries are reserved for developer testing only.</li>
+      </ul>
+    </section>
 
-Contact
-If you have questions about this privacy policy or how the extension handles data, please contact the developer through the support channel listed on the extension's store listing.
+    <section>
+      <h2>Data Retention</h2>
+      <p>Because vocabulary data is stored locally on your device, you can clear it at any time by removing the extension or clearing its extension storage. We do not maintain a server-side copy of your collected words.</p>
+    </section>
 
-This privacy policy applies only to the YouTube Vocabulary Helper browser extension. It may be updated from time to time; the "Last updated" date above reflects the most recent revision.
+    <section>
+      <h2>Contact</h2>
+      <p>If you have questions about this privacy policy or how the extension handles data, please contact the developer through the support channel listed on the extension's store listing.</p>
+    </section>
+
+    <footer>
+      <p>This privacy policy applies only to the YouTube Vocabulary Helper browser extension. It may be updated from time to time; the "Last updated" date above reflects the most recent revision.</p>
+    </footer>
+  </main>
+</body>
+</html>
